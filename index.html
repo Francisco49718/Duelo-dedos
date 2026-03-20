@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Duelo de Dedos PRO</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial;
+      background: #111;
+      color: white;
+    }
+
+    h1 { margin-top: 20px; }
+
+    #screen {
+      height: 300px;
+      background: #333;
+      margin: 20px;
+      border-radius: 20px;
+    }
+
+    #msg {
+      font-size: 20px;
+      margin-top: 10px;
+    }
+
+    #score {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>⚔️ Duelo de Dedos PRO</h1>
+<p id="msg">Pon 2 dedos en la pantalla</p>
+<div id="screen"></div>
+<div id="score">Jugador 1: 0 | Jugador 2: 0</div>
+
+<script>
+let gameStarted = false;
+let startTime = 0;
+let waiting = false;
+
+let score1 = 0;
+let score2 = 0;
+
+const msg = document.getElementById("msg");
+const screen = document.getElementById("screen");
+const score = document.getElementById("score");
+
+function vibrate() {
+  if (navigator.vibrate) navigator.vibrate(200);
+}
+
+screen.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 2 && !gameStarted) {
+    msg.textContent = "Prepárate...";
+    gameStarted = true;
+    waiting = true;
+
+    setTimeout(() => {
+      msg.textContent = "¡¡YA!! 🔥";
+      startTime = Date.now();
+      waiting = false;
+      vibrate();
+    }, Math.random() * 3000 + 1000);
+  }
+});
+
+screen.addEventListener("touchend", (e) => {
+  if (!gameStarted) return;
+
+  if (waiting) {
+    msg.textContent = "🚨 ¡Te adelantaste! Pierdes";
+    reset();
+    return;
+  }
+
+  let reaction = Date.now() - startTime;
+
+  // Detectar quién soltó primero
+  if (e.changedTouches[0].clientX < window.innerWidth / 2) {
+    score1++;
+    msg.textContent = "🏆 Jugador 1 gana (" + reaction + "ms)";
+  } else {
+    score2++;
+    msg.textContent = "🏆 Jugador 2 gana (" + reaction + "ms)";
+  }
+
+  updateScore();
+  reset();
+});
+
+function updateScore() {
+  score.textContent = "Jugador 1: " + score1 + " | Jugador 2: " + score2;
+}
+
+function reset() {
+  gameStarted = false;
+  startTime = 0;
+  waiting = false;
+}
+</script>
+
+</body>
+</html>
